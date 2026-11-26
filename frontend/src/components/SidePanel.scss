@@ -225,8 +225,7 @@
 }
 
 
-.logo,
-.profile-icon {
+.logo {
   width: 45px;
   height: 45px;
   border-radius: 50%;
@@ -274,8 +273,10 @@
 }
 
 .user-section {
-  & .profile-icon {
-    width: 55px;
+  .profile-icon {
+    width: 45px;
+    border-radius: 50%;
+    cursor: pointer; 
   }
 
   & svg {

@@ -3,6 +3,7 @@ import { Header } from "../../components/Header";
 import { SidePanel } from "../../components/SidePanel";
 import './AdminPage.scss';
 import { Dashboard } from "./dashboard/Dashboard";
+import { Employees } from "./employees/Employees";
 
 export function AdminPage() {
   return (
@@ -12,6 +13,7 @@ export function AdminPage() {
         <Header />
         <Routes>
           <Route path="dashboard" element={<Dashboard />} />
+          <Route path="employees" element={<Employees />} />
         </Routes>
       </section>
     </div>

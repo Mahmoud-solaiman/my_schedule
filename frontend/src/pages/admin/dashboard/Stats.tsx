@@ -1,47 +1,18 @@
 import { useEffect, useRef } from "react";
 import { Link } from 'react-router-dom';
+import { counter } from "../../../utils/counter";
 
 export function Stats({ targetEmployees }: { targetEmployees: number }) {
   const employees = useRef<HTMLSpanElement>(null);
   const requests = useRef<HTMLSpanElement>(null);
-  // const targetEmployees = 5000;
   const targetRequests = 5;
 
-  const durationValue = (target: number): number => {
-    if (target <= 10) return target * 200;
-    if (target > 10 && target <= 100) return target * 20;
-    if (target <= 1000 && target > 100) return target * 2;
-    if (target > 1000 && target <= 10000) return target * .3;
-    if (target > 10000 && target < 100000) return target * .02;
 
-    return target * .002;
-  }
   useEffect(() => {
     const startTime = performance.now();
-    let frameId: number;
 
-    const counter = (target: number, element: React.RefObject<HTMLElement | null>) => {
-      const currentTime = performance.now();
-      const duration = durationValue(target);
-      const elapsedTime = currentTime - startTime;
-      const progress = Math.min(elapsedTime / duration, 1);
-
-      const currentCount = Math.floor(progress * target);
-
-      if (element.current) {
-        element.current.innerText = String(currentCount);
-      }
-
-      if (progress < 1) {
-        frameId = requestAnimationFrame(() => counter(target, element));
-      }
-    }
-
-
-    requestAnimationFrame(() => counter(targetEmployees, employees));
-    requestAnimationFrame(() => counter(targetRequests, requests));
-
-    return () => cancelAnimationFrame(frameId);
+    requestAnimationFrame(() => counter(targetEmployees, employees, startTime));
+    requestAnimationFrame(() => counter(targetRequests, requests, startTime));
 
   }, [targetEmployees]);
   return (

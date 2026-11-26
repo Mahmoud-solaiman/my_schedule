@@ -9,8 +9,14 @@
     min-height: 0;
   }
 
-  section {
-    animation: fadeIn .2s linear;
+  & > section {
+    padding-inline-end: 1rem;
+    
+    & > section {
+      min-height: 0;
+      height: 89%;
+      animation: fadeIn 0.2s linear;
+    }
   }
 }
 

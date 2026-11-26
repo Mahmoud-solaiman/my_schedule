@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Roboto:ital,wght@0,100..900;1,100..900&family=Science+Gothic:wght@100..900&display=swap');
+
 :root {
   --primary-bg: #111315;
   --primary-color: #1C1F24; 
@@ -12,13 +14,16 @@
   --danger-color-soft: #ff242f66;
   --success-color: #0EBC6B;
   --success-color-dark: #0C8844;
-  --success-color-soft: rgba(12, 136, 68, 0.473);
+  --success-color-soft: #0c884479;
   --warning-color: #F59E0B;
   --warning-color-soft: #f59f0b1a;
   --primary-btn-shadow: #004785;
   --primary-border-color: #30343A;
   --secondary-hover-color: #3e51ff;
   --secondary-hover-color-soft: #3e51ff4d;
+  --purple-bg: #7c3aed;
+  --surface-medium: #24272c;
+  --select-color: #0088FF;
   interpolate-size: allow-keywords;
 }
 
@@ -31,7 +36,7 @@
 }
 
 *::selection {
-  background-color: var(--primary-btn);
+  background-color: var(--select-color);
   color: #fff;
 }
 
@@ -57,6 +62,6 @@ a {
 body {
   background-color: var(--primary-bg);
   color: var(--primary-text);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'inter', sans-serif;
   color-scheme: dark light;
 }

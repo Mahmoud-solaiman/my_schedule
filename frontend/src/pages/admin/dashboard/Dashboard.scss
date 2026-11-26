@@ -2,9 +2,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
-  padding: 1rem 1rem 0 0;
-  min-height: 0;
-  height: 88%;
+  
   
   svg {
     width: 13cqw;
@@ -63,7 +61,6 @@
         top: 0;
         
         tr {
-          display: table-row;
           font-size: 2.5cqw;
           font-weight: 600;
           

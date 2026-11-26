@@ -67,3 +67,7 @@ export type RegisterInfoState = {
 export type totalEmployeesResponse = Omit<EmployeeResponse, 'users'> & {
   totalEmployees: number;
 }
+
+export interface EmployeesDataTableProps {
+  targetEmployees: number;
+}
