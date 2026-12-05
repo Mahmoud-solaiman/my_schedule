@@ -48,14 +48,19 @@ export function Header() {
 
             if (name.trim()) {
               setTimeoutId(setTimeout(async () => {
-                const employeesResponse = await api.get<EmployeeResponse>('/api/user', {
-                  params: {
-                    name
-                  }
-                }); 
-  
-                setEmployees(employeesResponse.data.users);
-                setIsSearching(false);
+                try {
+                  const employeesResponse = await api.get<EmployeeResponse>('/api/user', {
+                    params: {
+                      name
+                    }
+                  }); 
+                  
+                  setEmployees(employeesResponse.data.users);
+                  setIsSearching(false);
+
+                } catch (_error) {
+                  setIsSearchResult(false);
+                }
               }, 500));
             }
 

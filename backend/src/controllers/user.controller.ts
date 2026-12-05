@@ -133,9 +133,11 @@ export const lookupUser = async (req: Request, res: Response) => {
   }
 }
 
-export const getEmployees = async (_req: Request, res: Response) => {
+export const getEmployees = async (req: Request, res: Response) => {
   try {
-    const employees = await userModel.find();
+    const queries = req.query;
+    const filters = Object.keys(queries).length !== 0 ? queries : {};   
+    const employees = await userModel.find(filters).select('-password -isPasswordUpdated -__v');
 
     if (!employees.length) 
       return res.status(404).json({
@@ -146,7 +148,8 @@ export const getEmployees = async (_req: Request, res: Response) => {
     res.status(200).json({
       msg: "The total employees number was fetched successfully",
       totalEmployees: employees.length,
-      success: true
+      employees,
+      success: true,
     });
     
   } catch (error) {

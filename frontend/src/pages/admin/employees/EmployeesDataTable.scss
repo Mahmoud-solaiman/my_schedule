@@ -37,6 +37,7 @@
     background-color: var(--surface-medium);
     position: sticky;
     top: 0;
+    z-index: 999;
 
     :first-child {
       display: flex;
@@ -63,11 +64,13 @@
 
   & > table {
     border-collapse: collapse;
+    width: 100%;
 
     thead {
       position: sticky;
       top: 52px;
       background-color: var(--secondary-color);
+      z-index: 999;
 
       tr {
         border-bottom: 1px solid var(--primary-border-color);
@@ -90,13 +93,58 @@
     }
 
     tbody {
+      
       tr {
         border-bottom: 1px solid var(--primary-border-color);
+
 
         td {
           padding: 0.8rem;
           text-align: center;
           font-size: 1.1rem;
+
+          .employee-status {
+            text-transform: capitalize;
+            padding-block: .4rem;
+            display: inline-block;
+            width: 7rem;
+            border-radius: 100vh;
+            position: relative;
+
+            &::after {
+              content: '';
+              width: 10px;
+              height: 10px;
+              border-radius: 50%;
+              position: absolute;
+              inset: 50% auto auto 8px;
+              transform: translateY(-50%);
+            }
+
+            &[data-status=active] {
+              background-color: var(--success-color-soft);
+
+              &::after {
+                background-color: var(--success-color);
+              }
+            }
+
+            &[data-status=inactive] {
+              background-color: var(--danger-color-soft);
+
+              &::after {
+                background-color: var(--danger-color);
+              }
+            }
+
+            &[data-status=onleave] {
+              background-color: var(--secondary-hover-color-soft);
+
+              &::after {
+                background-color: var(--secondary-hover-color);
+              }
+            }
+          }
         }
 
         & > :nth-child(1),
@@ -108,7 +156,12 @@
           display: flex;
           gap: 0.5rem;
           align-items: center;
-          font-size: 1.2rem;
+          container-type: inline-size;
+
+          span {
+            font-size: 9cqi;
+            white-space: nowrap;
+          }
 
           img {
             width: 35px;
@@ -123,6 +176,19 @@
             width: 25px;
             cursor: pointer;
             fill: #fff;
+          }
+        }
+
+        & > .no-employees {
+          display: table-cell;
+          text-align: center;
+          font-weight: 600;
+        }
+
+        & > .loading-cell {
+          display: table-cell;
+          div {
+            margin: 0 auto;
           }
         }
       }

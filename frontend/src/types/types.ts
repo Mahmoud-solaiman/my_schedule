@@ -13,11 +13,17 @@ type Permissions = {
 }
 
 export type User = {
-  id: string,
+  _id: string,
   role: 'superadmin' | 'admin' | 'user',
   username: string,
   email: string,
   permissions: Permissions,
+  title?: string;
+  department?: string;
+  account?: string;
+  status?: 'active' | 'inactive' | 'onleave';
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export type UserResponse = Omit<EmployeeResponse, 'users'> & {
@@ -66,8 +72,10 @@ export type RegisterInfoState = {
 
 export type totalEmployeesResponse = Omit<EmployeeResponse, 'users'> & {
   totalEmployees: number;
+  employees: User[];
 }
 
 export interface EmployeesDataTableProps {
   targetEmployees: number;
+  employees: User[];
 }

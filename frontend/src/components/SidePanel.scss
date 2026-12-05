@@ -177,8 +177,9 @@
       content: 'Sign Out';
       position: absolute;
       inset: 6px -100px auto auto;
+      z-index: 999;
       font-size: 1.2rem;
-      background-color: rgba(236, 81, 88, .15);
+      background-color: rgba(236, 81, 88, .3);
       color: var(--danger-color);
       padding: .3rem .5rem;
       border-radius: 10px;

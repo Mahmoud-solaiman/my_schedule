@@ -43,6 +43,11 @@ const userSchema = new Schema<User>({
     type: String,
     required: true
   },
+  status: {
+    type: String,
+    required: true,
+    default: 'active',
+  },
   permissions: {
     canAddAndRemoveAccounts: { type: Boolean, default: false },
     canChangeRoles: { type: Boolean, default: false },

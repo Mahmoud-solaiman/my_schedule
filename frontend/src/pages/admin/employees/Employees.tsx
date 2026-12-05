@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import './Employees.scss';
-import { counter, fetchEmployees } from '../../../utils/counter';
+import { counter } from '../../../utils/counter';
 import { EmployeesDataTable } from './EmployeesDataTable';
+import axios from 'axios';
+import { api } from '../../../api/api';
+import type { totalEmployeesResponse } from '../../../types/types';
 
 export function Employees() {
   const employees = useRef<HTMLDivElement>(null);
@@ -9,20 +12,37 @@ export function Employees() {
   const onLeave = useRef<HTMLDivElement>(null);
   const [ isLoading, setIsLoading ] = useState<boolean>(false);
   const [ targetEmployees, setTargetEmployees ] = useState<number>(0);
-
+  const [ activeEmployeesCount, setActiveEmployeesCount ] = useState<number>(0);
+  const [ employeesOnleave, setEmployeesOnleave ] = useState<number>(0);
 
   useEffect(() => {
     if (isLoading) return;
     const startTime = performance.now();
     requestAnimationFrame(() => counter(targetEmployees, employees, startTime));
-    requestAnimationFrame(() => counter(120, activeEmployees, startTime));
-    requestAnimationFrame(() => counter(10, onLeave, startTime));
-  }, [isLoading, targetEmployees]);
+    requestAnimationFrame(() => counter(activeEmployeesCount, activeEmployees, startTime));
+    requestAnimationFrame(() => counter(employeesOnleave, onLeave, startTime));
+  }, [isLoading, targetEmployees, activeEmployeesCount, employeesOnleave]);
 
   useEffect(() => {
-    fetchEmployees(setIsLoading, setTargetEmployees);
+    const fetchEmployees = async () => {
+      setIsLoading(true);
+      const response = await api.get<totalEmployeesResponse>("/api/allEmployees");
+      setTargetEmployees(response.data.employees.length);
+      setActiveEmployeesCount(response.data.employees.filter(employee => employee.status === 'active').length);
+      setEmployeesOnleave(response.data.employees.filter(employee => employee.status === 'onleave').length);
+      setIsLoading(false);
+    }
+
+    try {
+      fetchEmployees();
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        const message = error.response?.data.message || 'Something went wrong. Please, try again later.';
+        console.log(message);
+      }
+    }
+
   }, []);
-  
 
   return (
     <section className="admin-employees-container">
@@ -66,7 +86,7 @@ export function Employees() {
           <div ref={onLeave}>0</div>
         </div>
       </div>
-      <EmployeesDataTable targetEmployees={targetEmployees} />
+      <EmployeesDataTable />
     </section>
   );
 }

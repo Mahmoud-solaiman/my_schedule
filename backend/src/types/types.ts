@@ -10,6 +10,7 @@ export type User = {
   title: string;
   department: string;
   account: string;
+  status: string;
   permissions: {
     canAddAndRemoveAccounts: boolean;
     canChangeRoles: boolean;
