@@ -61,7 +61,7 @@ export function Header() {
                 } catch (_error) {
                   setIsSearchResult(false);
                 }
-              }, 500));
+              }, 300));
             }
 
           }} 

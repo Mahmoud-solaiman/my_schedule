@@ -10,26 +10,36 @@ export function EmployeesDataTable() {
   const [ employees, setEmployees ] = useState<User[]>([]);
   const [ totalEmployees, setTotalEmployees ] = useState<number>(0);
   const [ isLoading, setIsLoading ] = useState<boolean>(false);
+  const [ status, setStatus ] = useState<string>('');
+  const [ department, setDepartment ] = useState<string>('');
+  const [ username, setUsername ] = useState<string>('');
+  const [ timeoutId, setTimeoutId ] = useState<number>(0);
 
-  const fetchEmployees = (filter: 'active' | 'inactive' | 'onleave' | 'allstatuses' | string = 'allstatuses') => {
-    const fetchFilteredEmployees = async () => {
-      setIsLoading(true);
-      const employees = await api.get<totalEmployeesResponse>(`/api/allEmployees${filter !== 'allstatuses' ? `?status=${filter}` : ''}`);
+  const fetchEmployees = async () => {
+    try {
+      const statusFilter = `${(!status.length || status === 'allstatuses') ? '' : `status=${status}&`}`;
+      const departmentFilter = `${(!department.length || department === 'alldepartments') ? '' : `department=${department}&`}`;
+      const usernameFilter = `${username.length ? `username=${username}` : ''}`;
+
+      const employees = await api.get<totalEmployeesResponse>(`/api/allEmployees?${statusFilter}${departmentFilter}${usernameFilter}`);
       setEmployees(employees.data.employees);
       setTotalEmployees(employees.data.employees.length);
       setIsLoading(false);
-    }
-    try {
-      fetchFilteredEmployees();
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
-        const message = error.response?.data.message || 'Something went wrong. Please, try again later.';
-        console.log(message);
+        setEmployees([]);
+        setIsLoading(false);
       }
     }
   } 
 
-  useEffect(() => fetchEmployees(), []);
+  useEffect(() => {
+    setIsLoading(true);
+    clearTimeout(timeoutId);
+    setTimeoutId(setTimeout(() => {
+      fetchEmployees();
+    }, 300));
+  }, [status, department, username]);
 
   return (
     <section>
@@ -38,29 +48,43 @@ export function EmployeesDataTable() {
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
             <path d="M480 272C480 317.9 465.1 360.3 440 394.7L566.6 521.4C579.1 533.9 579.1 554.2 566.6 566.7C554.1 579.2 533.8 579.2 521.3 566.7L394.7 440C360.3 465.1 317.9 480 272 480C157.1 480 64 386.9 64 272C64 157.1 157.1 64 272 64C386.9 64 480 157.1 480 272zM272 416C351.5 416 416 351.5 416 272C416 192.5 351.5 128 272 128C192.5 128 128 192.5 128 272C128 351.5 192.5 416 272 416z" />
           </svg>
-          <input autoComplete="one-time-code" type="text" name="search_employee" id="search-employee-input" placeholder="Search by name, email, department..." />
+          <input 
+            autoComplete="one-time-code" 
+            type="text" 
+            name="search_employee" 
+            id="search-employee-input" 
+            placeholder="Search by name, email, department..." 
+            onChange={e => {
+              setUsername(e.currentTarget.value);
+            }}
+          />
         </div>
         <div className="filters-container">
-          <select name="departments" required id="departments-menu">
-            <option value="all_departments">All Departments</option>
+          <select name="departments" required id="departments-menu"
+            onChange={e => {
+              const value = e.currentTarget.value;
+              setDepartment(value);
+            }}
+          >
+            <option value="alldepartments">All Departments</option>
             <option value="MR">MR</option>
             <option value="IOC">IOC</option>
             <option value="CC">CC</option>
             <option value="CUS">CUS</option>
             <option value="PR">PR</option>
             <option value="BLL">BLL</option>
+            <option value="RTM">RTM</option>
           </select>
           <select name="status" required id="statuses-menu"
             onChange={e => {
-              const regex = /_/g
-              const filter = e.currentTarget.value.replace(regex, '');
-              fetchEmployees(filter);
+              const value = e.currentTarget.value;
+              setStatus(value);
             }}
           >
-            <option value="all_statuses">All Statuses</option>
+            <option value="allstatuses">All Statuses</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
-            <option value="on_leave">On Leave</option>
+            <option value="onleave">On Leave</option>
           </select>
           <button type="button" id="add-employee-btn">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
@@ -127,7 +151,7 @@ export function EmployeesDataTable() {
                     );
                   })
                 : <tr>
-                    <td className="no-employees" colSpan={6}>¡No employees found!</td>
+                    <td className="no-employees" colSpan={6}>¡no employees found!</td>
                   </tr>
             }
           </tbody>

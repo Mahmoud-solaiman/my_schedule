@@ -136,8 +136,15 @@ export const lookupUser = async (req: Request, res: Response) => {
 export const getEmployees = async (req: Request, res: Response) => {
   try {
     const queries = req.query;
-    const filters = Object.keys(queries).length !== 0 ? queries : {};   
-    const employees = await userModel.find(filters).select('-password -isPasswordUpdated -__v');
+
+    const filters = Object.keys(queries).length !== 0 ? queries : {};  
+    const employees = await userModel.find({
+      ...filters, 
+      username: {
+        $regex: queries.username ? String(queries.username) : '',
+        $options: 'i'
+      }
+    }).select('-password -isPasswordUpdated -__v');
 
     if (!employees.length) 
       return res.status(404).json({
