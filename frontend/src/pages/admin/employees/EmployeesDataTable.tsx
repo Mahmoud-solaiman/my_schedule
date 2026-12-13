@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { totalEmployeesResponse, User } from '../../../types/types';
 import { formatDate } from '../../../utils/formatting';
 import './EmployeesDataTable.scss';
@@ -13,21 +13,37 @@ export function EmployeesDataTable() {
   const [ status, setStatus ] = useState<string>('');
   const [ department, setDepartment ] = useState<string>('');
   const [ username, setUsername ] = useState<string>('');
+  const [ email, setEmail ] = useState<string>('');
+  const [ itemsPerPage, setItemsPerPage ] = useState(3);
   const [ timeoutId, setTimeoutId ] = useState<number>(0);
+  const usernameSearchField = useRef<HTMLInputElement>(null);
+  const [ pages, setPages ] = useState(0);
+  const [ activePage, setActivePage ] = useState(0);
+  const [ page, setPage ] = useState(1);
+  const startItem = ((page - 1) * itemsPerPage) + 1;
+  const endItem = (startItem - 1) + employees.length;
 
   const fetchEmployees = async () => {
     try {
-      const statusFilter = `${(!status.length || status === 'allstatuses') ? '' : `status=${status}&`}`;
-      const departmentFilter = `${(!department.length || department === 'alldepartments') ? '' : `department=${department}&`}`;
-      const usernameFilter = `${username.length ? `username=${username}` : ''}`;
+      const employeesResponse = await api.get<totalEmployeesResponse>('/api/allEmployees', {
+        params: {
+          status: (!status.length || status === 'allstatuses') ? undefined : status,
+          department: (!department.length || department === 'alldepartments') ? undefined : department,
+          username: username.trim().length ? username : undefined,
+          email: email.trim().length ? email : undefined,
+          itemsPerPage,
+          page
+        }
+      });
 
-      const employees = await api.get<totalEmployeesResponse>(`/api/allEmployees?${statusFilter}${departmentFilter}${usernameFilter}`);
-      setEmployees(employees.data.employees);
-      setTotalEmployees(employees.data.employees.length);
+      setEmployees(employeesResponse.data.employees);
+      setTotalEmployees(employeesResponse.data.totalEmployees);
+      setPages(employeesResponse.data.pages);
       setIsLoading(false);
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
         setEmployees([]);
+        setTotalEmployees(0);
         setIsLoading(false);
       }
     }
@@ -39,7 +55,18 @@ export function EmployeesDataTable() {
     setTimeoutId(setTimeout(() => {
       fetchEmployees();
     }, 300));
-  }, [status, department, username]);
+  }, [status, department, username, email, itemsPerPage, page]);
+
+  useEffect(() => {
+    const focusSearchField = (e: KeyboardEvent) => {
+      if (e.key === '/' && e.ctrlKey) {
+        usernameSearchField.current?.focus();
+      }
+    }
+
+    document.addEventListener('keyup', focusSearchField);
+    return () => document.removeEventListener('keyup', focusSearchField);
+  }, []);
 
   return (
     <section>
@@ -49,13 +76,15 @@ export function EmployeesDataTable() {
             <path d="M480 272C480 317.9 465.1 360.3 440 394.7L566.6 521.4C579.1 533.9 579.1 554.2 566.6 566.7C554.1 579.2 533.8 579.2 521.3 566.7L394.7 440C360.3 465.1 317.9 480 272 480C157.1 480 64 386.9 64 272C64 157.1 157.1 64 272 64C386.9 64 480 157.1 480 272zM272 416C351.5 416 416 351.5 416 272C416 192.5 351.5 128 272 128C192.5 128 128 192.5 128 272C128 351.5 192.5 416 272 416z" />
           </svg>
           <input 
+            ref={usernameSearchField}
             autoComplete="one-time-code" 
             type="text" 
             name="search_employee" 
             id="search-employee-input" 
-            placeholder="Search by name, email, department..." 
+            placeholder="Search by name or email" 
             onChange={e => {
-              setUsername(e.currentTarget.value);
+              const value = e.currentTarget.value;
+              value.includes(' ') ? setUsername(value.trim()) : setEmail(value.trim());
             }}
           />
         </div>
@@ -103,10 +132,17 @@ export function EmployeesDataTable() {
             <h3>Employees &#40;{totalEmployees}&#41;</h3>
           </div>
           <div>
-            <select name="page_items_counts" id="page-items-counts">
-              <option value="10">10</option>
-              <option value="25">25</option>
-              <option value="50">50</option>
+            <select 
+              name="page_items_counts" 
+              id="page-items-counts" 
+              onChange={e => { 
+                setItemsPerPage(Number(e.currentTarget.value));
+                setPage(1);
+                setActivePage(0);
+              }}>
+              <option value="3">3</option>
+              <option value="6">6</option>
+              <option value="9">9</option>
             </select>
           </div>
         </header>
@@ -160,14 +196,57 @@ export function EmployeesDataTable() {
               <td colSpan={6}>
                 <div>
                   <p>
-                    Showing 1&#8211;10 of {totalEmployees} employees
+                    Showing { employees.length ? startItem : 0 } &#8211; { employees.length ? endItem : 0 } of { totalEmployees } employees
                   </p>
                   <div className="pages-navigation-container">
-                    <button className="page-left">&#60;</button>
+                    <button 
+                      className="page-left"
+                      onClick={() => {
+                        setPage(page === 1 ? 1 : page - 1);
+                        setActivePage(activePage === 0 ? 0 : activePage -1);
+                      }}
+                    >&#60;</button>
                     <div className="pages">
-                      <button className="page" data-isselected="true">1</button>
+                      {
+                        pages > 5
+                        ? Array.from({ length: 5 }).map((_value, index) => {
+                            return (
+                              <button 
+                                key={index} 
+                                className="page" 
+                                onClick={() => {
+                                  setActivePage(index);
+                                  setPage(index + 1);
+                                }} 
+                                data-isselected={ index === activePage ? 'true' : 'false' }
+                              >{ index + 1 }</button>
+                            );
+                          })
+                        : Array.from({ length: pages }).map((_value, index) => {
+                            return (
+                              <button 
+                                key={index} 
+                                className="page" 
+                                onClick={() => { 
+                                  setActivePage(index);
+                                  setPage(index + 1);
+                                }} 
+                                data-isselected={ index === activePage ? 'true' : 'false' }
+                              >{ index + 1 }</button>
+                            );
+                          })
+                      }
+                      {
+                        pages > 5 ? <button className="ellipses-btn">...</button> : null
+                      }
                     </div>
-                    <button className="page-right">&#62;</button>
+                    <button 
+                      className="page-right" 
+                      onClick={() => {
+                        setPage(page === pages ? page : page + 1);
+                        setActivePage(page === pages ? activePage : activePage + 1);
+                      }}
+                    >&#62;</button>
                   </div>
                 </div>
               </td>

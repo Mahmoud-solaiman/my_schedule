@@ -4,6 +4,8 @@
   font-size: 1.4rem;
   border-radius: 5px;
   cursor: pointer;
+  background-color: transparent;
+  transition: .15s linear;
 }
 
 .employees-data-container {
@@ -236,14 +238,22 @@
                 }
               }
 
-              .page {
-                $dimensions: 2.3rem;
-                @include paginationBtn($dimensions);
-                background-color: transparent;
-              }
+              .pages {
+                display: flex;
+                gap: .2rem;
 
-              .page[data-isselected="true"] {
-                background-color: var(--primary-btn);
+                .page, .ellipses-btn {
+                  $dimensions: 2.3rem;
+                  @include paginationBtn($dimensions);
+
+                  &:hover {
+                    background-color: var(--secondary-active-color);
+                  }
+                }
+  
+                .page[data-isselected="true"] {
+                  background-color: var(--primary-btn);
+                }
               }
             }
           }

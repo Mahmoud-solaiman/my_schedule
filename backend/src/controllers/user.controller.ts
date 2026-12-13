@@ -13,7 +13,8 @@ export const createUser = async (req: Request, res: Response) => {
       isRandomPassword,
       title,
       department,
-      account 
+      account,
+      status 
     } = req.body;
 
     if (
@@ -58,7 +59,8 @@ export const createUser = async (req: Request, res: Response) => {
       role,
       title,
       department,
-      account
+      account,
+      status
     });
 
     await user.save();
@@ -135,16 +137,37 @@ export const lookupUser = async (req: Request, res: Response) => {
 
 export const getEmployees = async (req: Request, res: Response) => {
   try {
-    const queries = req.query;
+    const { itemsPerPage, page: rawPage , ...queries } = req.query;
 
-    const filters = Object.keys(queries).length !== 0 ? queries : {};  
-    const employees = await userModel.find({
-      ...filters, 
-      username: {
-        $regex: queries.username ? String(queries.username) : '',
+    const page = Math.max(1, Number(rawPage));
+    const limit = Number(itemsPerPage);
+    const skip = (page - 1) * limit;
+
+    const filters = Object.keys(queries).length !== 0 ? queries : {}; 
+    
+    if (filters.username && String(filters.username).trim().length) {
+      filters.username = {
+        $regex: String(filters.username),
         $options: 'i'
       }
-    }).select('-password -isPasswordUpdated -__v');
+    } 
+
+    if (filters.email && String(filters.email).trim().length) {
+      filters.email = {
+        $regex: String(filters.email),
+        $options: 'i'
+      }
+    }
+
+    const [ employees, totalItems ] = await Promise.all([
+      userModel
+      .find(filters)
+      .select('-password -isPasswordUpdated -__v')
+      .sort({ username: 1, _id: -1 })
+      .skip(skip)
+      .limit(limit),
+      userModel.countDocuments(filters)
+    ]);
 
     if (!employees.length) 
       return res.status(404).json({
@@ -152,11 +175,14 @@ export const getEmployees = async (req: Request, res: Response) => {
         success: false
       });
 
+    const pages = Math.ceil(totalItems / Number(itemsPerPage));
+
     res.status(200).json({
       msg: "The total employees number was fetched successfully",
-      totalEmployees: employees.length,
+      totalEmployees: totalItems,
       employees,
       success: true,
+      pages
     });
     
   } catch (error) {

@@ -139,6 +139,10 @@
 
     select {
       @include menu;
+
+      &:focus-visible {
+        border-color: #fff;
+      }
     }
 
     button {
