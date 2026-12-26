@@ -5,6 +5,7 @@ import './EmployeesDataTable.scss';
 import { api } from '../../../api/api';
 import axios from 'axios';
 import { Spinner } from '../../../components/loaders/Spinner';
+import { AddEmployeeModal } from '../../../components/AddEmployeeModal';
 
 export function EmployeesDataTable() {
   const [ employees, setEmployees ] = useState<User[]>([]);
@@ -20,6 +21,7 @@ export function EmployeesDataTable() {
   const [ pages, setPages ] = useState(0);
   const [ activePage, setActivePage ] = useState(0);
   const [ page, setPage ] = useState(1);
+  const [ isModal, setIsModal ] = useState(false);
   const startItem = ((page - 1) * itemsPerPage) + 1;
   const endItem = (startItem - 1) + employees.length;
 
@@ -115,7 +117,7 @@ export function EmployeesDataTable() {
             <option value="inactive">Inactive</option>
             <option value="onleave">On Leave</option>
           </select>
-          <button type="button" id="add-employee-btn">
+          <button type="button" id="add-employee-btn" onClick={() => setIsModal(true)}>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
               <path d="M352 128C352 110.3 337.7 96 320 96C302.3 96 288 110.3 288 128L288 288L128 288C110.3 288 96 302.3 96 320C96 337.7 110.3 352 128 352L288 352L288 512C288 529.7 302.3 544 320 544C337.7 544 352 529.7 352 512L352 352L512 352C529.7 352 544 337.7 544 320C544 302.3 529.7 288 512 288L352 288L352 128z" />
             </svg>
@@ -177,7 +179,7 @@ export function EmployeesDataTable() {
                         <td>
                           <span data-status={employee.status} className="employee-status">{employee.status}</span>
                         </td>
-                        <td>{ employee.createdAt ? formatDate(employee.createdAt) : 'undefined' }</td>
+                        <td>{ formatDate(employee.joinDate || employee.createdAt) }</td>
                         <td>
                           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
                             <path d="M320 208C289.1 208 264 182.9 264 152C264 121.1 289.1 96 320 96C350.9 96 376 121.1 376 152C376 182.9 350.9 208 320 208zM320 432C350.9 432 376 457.1 376 488C376 518.9 350.9 544 320 544C289.1 544 264 518.9 264 488C264 457.1 289.1 432 320 432zM376 320C376 350.9 350.9 376 320 376C289.1 376 264 350.9 264 320C264 289.1 289.1 264 320 264C350.9 264 376 289.1 376 320z" />
@@ -254,6 +256,11 @@ export function EmployeesDataTable() {
           </tfoot>
         </table>
       </section>
+
+      {
+        isModal &&
+        <AddEmployeeModal setIsModal={setIsModal} />
+      }
     </section>
   );
 }

@@ -8,3 +8,19 @@
   border-radius: 7px;
   cursor: pointer;
 }
+
+@mixin btn($bgColor, $shadow) {
+  background-color: var($bgColor);
+  color: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 50ms linear;
+  box-shadow: 0 5px 0 var($shadow);
+  padding-block: .6rem;
+}
+
+@mixin btnActive($shadow) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var($shadow);
+}

@@ -14,7 +14,8 @@ export const createUser = async (req: Request, res: Response) => {
       title,
       department,
       account,
-      status 
+      status,
+      joinDate
     } = req.body;
 
     if (
@@ -22,7 +23,8 @@ export const createUser = async (req: Request, res: Response) => {
         !email || 
         (!isRandomPassword && !password) || 
         !department || 
-        !account
+        !account ||
+        !joinDate
       ) {
         return res.status(400).json({
           msg: "All fields are required. Please, fill all the required input fields",
@@ -60,7 +62,8 @@ export const createUser = async (req: Request, res: Response) => {
       title,
       department,
       account,
-      status
+      status,
+      joinDate
     });
 
     await user.save();

@@ -11,6 +11,7 @@ export type User = {
   department: string;
   account: string;
   status: string;
+  joinDate: Date;
   permissions: {
     canAddAndRemoveAccounts: boolean;
     canChangeRoles: boolean;

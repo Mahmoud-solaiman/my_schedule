@@ -18,12 +18,13 @@ export type User = {
   username: string,
   email: string,
   permissions: Permissions,
-  title?: string;
-  department?: string;
-  account?: string;
-  status?: 'active' | 'inactive' | 'onleave';
-  createdAt?: Date;
-  updatedAt?: Date;
+  title: string;
+  department: string;
+  account: string;
+  status: 'active' | 'inactive' | 'onleave';
+  joinDate: Date;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export type UserResponse = Omit<EmployeeResponse, 'users'> & {
@@ -79,4 +80,13 @@ export type totalEmployeesResponse = Omit<EmployeeResponse, 'users'> & {
 export interface EmployeesDataTableProps {
   targetEmployees: number;
   employees: User[];
+}
+
+export interface AddEmployeeModalProps {
+  setIsModal: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export type CreatedUserResponse = Omit<EmployeeResponse, 'users'> & {
+  user: User;
+  password: string;
 }
