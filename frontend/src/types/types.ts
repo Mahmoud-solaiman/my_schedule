@@ -44,15 +44,7 @@ export type EmployeeResponse = {
   users: Employee[];
 }
 
-export interface MessagePopUpProps {
-  message: string;
-  delay?: number;
-  isError?: boolean;
-  hidePopUp: React.Dispatch<React.SetStateAction<boolean>>;
-}
-
 export interface AuthProps {
-  setMessagePopUp: (message: string, isError: boolean) => void;
   type?: 'register' | 'login';
 }
 
@@ -89,4 +81,15 @@ export interface AddEmployeeModalProps {
 export type CreatedUserResponse = Omit<EmployeeResponse, 'users'> & {
   user: User;
   password: string;
+}
+
+export type MessageDataType = {
+  message: string;
+  isMessage: boolean;
+  isError: boolean;
+}
+
+export interface MessageContextType {
+  messageData: MessageDataType;
+  setMessageData: React.Dispatch<React.SetStateAction<MessageDataType>>;
 }

@@ -1,19 +1,22 @@
 import { useState } from "react";
 import { PasswordInput } from "../../components/PasswordInput";
-import type { UserResponse, AuthProps, LogInInfoState } from "../../types/types";
+import type { UserResponse, LogInInfoState } from "../../types/types";
 import { Spinner } from "../../components/loaders/Spinner";
 import axios from "axios";
 import { api } from "../../api/api";
 import * as EmailValidator from 'email-validator';
 import { useNavigate } from "react-router-dom";
 import './Auth.scss';
+import { useMessage } from "../../hooks/MessageHook";
 
-export function Login({ setMessagePopUp }: AuthProps) {
+export function Login() {
   const [ logInInfo, setLogInInfo ] = useState<LogInInfoState>({
     email: '',
     password: '',
     isChecking: false
   });
+
+  const { setMessageData } = useMessage();
 
   const navigator = useNavigate();
 
@@ -23,7 +26,7 @@ export function Login({ setMessagePopUp }: AuthProps) {
 
     try {
       if (!EmailValidator.validate(logInInfo.email)) {
-        setMessagePopUp('Invalid email', true);
+        setMessageData({ message: "Invalid email!", isError: true, isMessage: true });
         setLogInInfo(prevInfo => ({ ...prevInfo, isChecking: false }));
         return;
       }
@@ -51,13 +54,13 @@ export function Login({ setMessagePopUp }: AuthProps) {
           break;
       }
 
-      setMessagePopUp(response.data.msg, false);
+      setMessageData({ message: response.data.msg, isError: false, isMessage: true });
       setLogInInfo(prevInfo => ({ ...prevInfo, isChecking: false }));
 
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
         const message = error.response?.data?.msg || 'Something went wrong. Please, try again momentarily.';
-        setMessagePopUp(message, true);
+        setMessageData({ message, isError: true, isMessage: true });
         setLogInInfo(prevInfo => ({ ...prevInfo, isChecking: false }));
       }
     }

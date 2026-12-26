@@ -4,7 +4,7 @@ import { Login } from "./Login";
 import { Register } from "./Register";
 import './AuthPage.scss';
 
-export function AuthPage({ setMessagePopUp, type }: AuthProps) {
+export function AuthPage({ type }: AuthProps) {
 
   return (
     <div className="container">
@@ -28,12 +28,8 @@ export function AuthPage({ setMessagePopUp, type }: AuthProps) {
 
         { 
           type === 'register'
-          ? <Register 
-              setMessagePopUp={setMessagePopUp}
-            />
-          : <Login 
-              setMessagePopUp={setMessagePopUp}
-            />
+          ? <Register />
+          : <Login />
         }
       </div>
 

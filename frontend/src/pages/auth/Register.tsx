@@ -3,12 +3,14 @@ import { Spinner } from "../../components/loaders/Spinner";
 import { PasswordInput } from "../../components/PasswordInput";
 import * as EmailValidator from 'email-validator';
 import { api } from "../../api/api";
-import type { RegisterInfoState, AuthProps, UserResponse } from "../../types/types";
+import type { RegisterInfoState, UserResponse } from "../../types/types";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import './Auth.scss';
+import { useMessage } from "../../hooks/MessageHook";
 
-export function Register({ setMessagePopUp }: AuthProps) {
+export function Register() {
+  const { setMessageData } = useMessage();
 
   const [registerationInfo, setRegisterationInfo] = useState<RegisterInfoState>({
     email: '',
@@ -25,7 +27,7 @@ export function Register({ setMessagePopUp }: AuthProps) {
     e.preventDefault();
     const isValidEmail = EmailValidator.validate(registerationInfo.email);
 
-    if (!isValidEmail) return setMessagePopUp('Please check your email and try again!', true);
+    if (!isValidEmail) return setMessageData({ message: 'Please check your email and try again!', isError: true, isMessage: true });
 
     if (!registerationInfo.isCorrectTempPassword && isValidEmail && registerationInfo.tempPassword) {
       setRegisterationInfo(prevInfo => ({ ...prevInfo, isChecking: true }));
@@ -37,12 +39,12 @@ export function Register({ setMessagePopUp }: AuthProps) {
 
         setRegisterationInfo(prevInfo => ({ ...prevInfo, isChecking: false }));
         setRegisterationInfo(prevInfo => ({ ...prevInfo, isCorrectTempPassword: true }));
-        setMessagePopUp(response.data.msg, false);
+        setMessageData({ message: response.data.msg, isError: false, isMessage: true });
 
       } catch (error: unknown) {
         if (axios.isAxiosError(error)) {
           const message = error.response?.data?.msg || 'Something went wrong. Please, try again momentarily.';
-          setMessagePopUp(message, true);
+          setMessageData({ message, isError: true, isMessage: true })
         }
         setRegisterationInfo(prevInfo => ({ ...prevInfo, isChecking: false }));
       }
@@ -72,12 +74,12 @@ export function Register({ setMessagePopUp }: AuthProps) {
         }
         
         setRegisterationInfo(prevInfo => ({ ...prevInfo, isChecking: false }));
-        setMessagePopUp(response.data.msg, false);
+        setMessageData({ message: response.data.msg, isError: false, isMessage: true })
 
       } catch (error: unknown) {
         if (axios.isAxiosError(error)) {
           const message = error.response?.data?.msg || 'Something went wrong. Please, try again momentarily.';
-          setMessagePopUp(message, true);
+          setMessageData({ message, isError: true, isMessage: true })
         }
         setRegisterationInfo(prevInfo => ({ ...prevInfo, isChecking: false }));
       }

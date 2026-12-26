@@ -1,17 +1,21 @@
 import { useEffect } from "react";
-import type { MessagePopUpProps } from "../types/types";
 import './MessagePopUp.scss';
+import { useMessage } from "../hooks/MessageHook";
 
-export default function MessagePopUp({ message, delay = 2000, isError = true, hidePopUp }: MessagePopUpProps) {
+export default function MessagePopUp() {
+  const { messageData, setMessageData } = useMessage();
+  const delay = 2000;
+
   useEffect(() => {
     setTimeout(() => {
-      hidePopUp(false);
+      setMessageData((prev) => ({ ...prev, isMessage: false }));
     }, delay);
-  }, [delay, hidePopUp]);
+  }, []);
+
   return (
     <div className="message-container">
-      <div className={`${ isError ? 'error' : 'message' }`}>
-        <p>{ message }</p>
+      <div className={`${ messageData.isError ? 'error' : 'message' }`}>
+        <p>{ messageData.message }</p>
       </div>
     </div>
   );
