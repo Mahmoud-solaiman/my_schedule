@@ -120,6 +120,7 @@
       transition: 0.2s linear;
       border: 1px solid var(--primary-border-color);
       box-shadow: inset 0 3px 10px var(--primary-border-color);
+      color: var(--primary-text);
 
       &:focus-within {
         outline: none;

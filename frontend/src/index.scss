@@ -34,11 +34,30 @@
 }
 
 .light {
-  --primary-bg: #ffffff;
-  --primary-color: #1C2655;
-  --primary-text: #000;
-  --secondary-color: #1b1b32;
-  --shadow-register-card: #1b1b32; 
+  --primary-bg: #F4F5F7;
+  --primary-color: #FFFFFF;
+  --primary-btn: #0074E0;
+  --primary-active-color: #0074E0;
+  --secondary-active-color: #0074e026;
+  --primary-text: #111315;
+  --secondary-color: #FAFBFC;
+  --secondary-text: #5B6270;
+  --shadow-register-card: #00000014;
+  --danger-color: #D92D35;
+  --danger-color-soft: #d92d3526;
+  --success-color: #08834B;
+  --success-color-dark: #066B3D;
+  --success-color-soft: #08834b26;
+  --warning-color: #B45309;
+  --warning-color-soft: #f59e0b1f;
+  --primary-btn-shadow: #00539F;
+  --primary-border-color: #DDE0E5;
+  --secondary-hover-color: #3e51ff;
+  --secondary-hover-color-soft: #3e51ff26;
+  --purple-bg: #7c3aed;
+  --surface-medium: #ECEEF1;
+  --select-color: #0074E0;
+  --faint-bg: rgba(228, 231, 235, 0.5);
 }
 
 *::selection {

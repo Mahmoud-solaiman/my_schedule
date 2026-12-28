@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Activity, useEffect, useRef, useState } from 'react';
 import type { totalEmployeesResponse, User } from '../../../types/types';
 import { formatDate } from '../../../utils/formatting';
 import './EmployeesDataTable.scss';
@@ -24,6 +24,7 @@ export function EmployeesDataTable() {
   const [ isModal, setIsModal ] = useState(false);
   const startItem = ((page - 1) * itemsPerPage) + 1;
   const endItem = (startItem - 1) + employees.length;
+  const [ isSlash, setIsSlash ] = useState(false);
 
   const fetchEmployees = async () => {
     try {
@@ -85,8 +86,28 @@ export function EmployeesDataTable() {
             id="search-employee-input" 
             placeholder="Search by name or email" 
             onChange={e => {
-              const value = e.currentTarget.value;
-              value.includes(' ') ? setUsername(value.trim()) : setEmail(value.trim());
+              const value = e.currentTarget.value.trim();
+
+              if (value.length === 1) {
+                setPage(1);
+                setActivePage(0);
+              }
+
+              value.includes(' ') ? setUsername(value) : setEmail(value);
+            }}
+            onKeyUp={e => {
+              if (e.key === '/') {
+                setIsSlash(true);
+                setTimeout(() => {
+                  setIsSlash(false);
+                }, 50);
+              }
+            }}
+            onBlur={e => {
+              const targetField = e.relatedTarget;
+              if (targetField?.nodeName === 'INPUT' && isSlash) {
+                e.currentTarget.focus();
+              }
             }}
           />
         </div>
@@ -257,10 +278,9 @@ export function EmployeesDataTable() {
         </table>
       </section>
 
-      {
-        isModal &&
+      <Activity mode={ isModal ? 'visible' : 'hidden' } >
         <AddEmployeeModal setIsModal={setIsModal} />
-      }
+      </Activity>
     </section>
   );
 }
