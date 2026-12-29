@@ -74,10 +74,6 @@ export interface EmployeesDataTableProps {
   employees: User[];
 }
 
-export interface AddEmployeeModalProps {
-  setIsModal: React.Dispatch<React.SetStateAction<boolean>>;
-}
-
 export type CreatedUserResponse = Omit<EmployeeResponse, 'users'> & {
   user: User;
   password: string;
@@ -92,4 +88,9 @@ export type MessageDataType = {
 export interface MessageContextType {
   messageData: MessageDataType;
   setMessageData: React.Dispatch<React.SetStateAction<MessageDataType>>;
+}
+
+export interface ModalContextType {
+  isModal: boolean;
+  setIsModal: React.Dispatch<React.SetStateAction<boolean>>;
 }

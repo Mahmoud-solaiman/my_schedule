@@ -6,6 +6,7 @@ import { api } from '../../../api/api';
 import axios from 'axios';
 import { Spinner } from '../../../components/loaders/Spinner';
 import { AddEmployeeModal } from '../../../components/AddEmployeeModal';
+import { useModal } from '../../../hooks/ModalHook';
 
 export function EmployeesDataTable() {
   const [ employees, setEmployees ] = useState<User[]>([]);
@@ -21,7 +22,7 @@ export function EmployeesDataTable() {
   const [ pages, setPages ] = useState(0);
   const [ activePage, setActivePage ] = useState(0);
   const [ page, setPage ] = useState(1);
-  const [ isModal, setIsModal ] = useState(false);
+  const { isModal, setIsModal } = useModal();
   const startItem = ((page - 1) * itemsPerPage) + 1;
   const endItem = (startItem - 1) + employees.length;
   const [ isSlash, setIsSlash ] = useState(false);
@@ -279,7 +280,7 @@ export function EmployeesDataTable() {
       </section>
 
       <Activity mode={ isModal ? 'visible' : 'hidden' } >
-        <AddEmployeeModal setIsModal={setIsModal} />
+        <AddEmployeeModal />
       </Activity>
     </section>
   );

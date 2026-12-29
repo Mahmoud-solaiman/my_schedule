@@ -4,6 +4,7 @@ import { SidePanel } from "../../components/SidePanel";
 import './AdminPage.scss';
 import { Dashboard } from "./dashboard/Dashboard";
 import { Employees } from "./employees/Employees";
+import { ModalProvider } from "../../context/ModalContext";
 
 export function AdminPage() {
   return (
@@ -11,10 +12,12 @@ export function AdminPage() {
       <SidePanel />
       <section className="routes-container">
         <Header />
-        <Routes>
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="employees" element={<Employees />} />
-        </Routes>
+        <ModalProvider>
+          <Routes>
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="employees" element={<Employees />} />
+          </Routes>
+        </ModalProvider>
       </section>
     </div>
   );

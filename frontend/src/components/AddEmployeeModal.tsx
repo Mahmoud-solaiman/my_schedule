@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import './AddEmployeeModal.scss';
-import type { CreatedUserResponse, AddEmployeeModalProps } from '../types/types';
+import type { CreatedUserResponse } from '../types/types';
 import axios from 'axios';
 import { api } from '../api/api';
 import { useMessage } from '../hooks/MessageHook';
 import { validate } from 'email-validator';
+import { useModal } from '../hooks/ModalHook';
 
-export function AddEmployeeModal({ setIsModal }: AddEmployeeModalProps) {
+export function AddEmployeeModal() {
   const modalRef = useRef<HTMLElement>(null);
   const [ isRandomPassword, setIsRandomPassword ] = useState(false);
   const [ username, setUsername ] = useState('');
@@ -19,6 +20,7 @@ export function AddEmployeeModal({ setIsModal }: AddEmployeeModalProps) {
   const [ status, setStatus ] = useState('');
   const [ joinDate, setJoinDate ] = useState('');
   const { setMessageData } = useMessage();
+  const { setIsModal } = useModal();
 
   useEffect(() => {
     const closeModal = (e: MouseEvent) => {
